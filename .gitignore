@@ -4,3 +4,4 @@ outputfiles/
 nohup.out
 __pycache__/
 docs/_build/
+.vscode/
