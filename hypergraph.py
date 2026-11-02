@@ -8,6 +8,7 @@ from abc import ABC, abstractmethod
 from itertools import combinations
 import ot
 
+ALPHA = 0.1
 
 class Hypergraph(ABC):
     '''This is the main class we use for they hypergraph object that stores 
@@ -436,6 +437,7 @@ class UndirectedHypergraph(Hypergraph):
         '''
         # make an edge from each row in the csv
         for _, row in df.iterrows():
+            # TODO: make this not break for numerical labels
             node1 = row['source'].strip()  # start
             node2 = row['target'].strip()  # end
             weight = float(row['weight'])
@@ -660,7 +662,7 @@ class UndirectedHypergraph(Hypergraph):
         :raises ValueError: Will be raised if there is not a node of the name given in the graph
         :return dict: mu will be {node: dist} dictionary
         '''
-        alpha = 0.1  # Self-transition probability factor
+        # APLHA = 0.1  # Self-transition probability factor -- going to keep this at the top
         # Initialize probabilities
         probability_distribution = {n: 0.0 for n in self.nodes}
 
@@ -691,7 +693,7 @@ class UndirectedHypergraph(Hypergraph):
 
         # Calculate the numerator for each neighbor node j and update their probabilities
         for neighbour in self.neighbours(node):
-            hyperedges_containing_both = self.find_hyperedges_containing_nodes(
+            hyperedges_containing_both = self.find_hyperedges_containing_all_nodes(
                 node, neighbour)
             numerator = len(hyperedges_containing_both)
             '''
@@ -701,10 +703,10 @@ class UndirectedHypergraph(Hypergraph):
             '''
             # Update the probability of transitioning to the neighbor
             probability_distribution[neighbour] = (
-                1 - alpha) * numerator / denominator
+                1 - ALPHA) * numerator / denominator
 
         # Assign the self-loop probability
-        probability_distribution[node] = alpha
+        probability_distribution[node] = ALPHA
 
         # Normalization step
         total_probability = sum(probability_distribution.values())
